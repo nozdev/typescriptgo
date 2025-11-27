@@ -1,0 +1,49 @@
+name: TypeScript 7 Native Go CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v3
+
+    # Set up Node.js (required for npm, tsgo CLI)
+    - name: Setup Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '20'
+
+    # Set up Go environment (required for typescript-go compilation)
+    - name: Setup Go
+      uses: actions/setup-go@v4
+      with:
+        go-version: '1.21'
+
+    # Install TypeScript 7 Native Preview
+    - name: Install TypeScript 7 Native Preview
+      run: npm install -D @typescript/native-preview
+
+    # Clone typescript-go repository
+    - name: Clone TypeScript Go compiler
+      run: |
+        git clone --recurse-submodules https://github.com/microsoft/typescript-go.git
+        cd typescript-go
+
+    # Install npm dependencies (required for test scripts / helpers)
+    - name: Install npm dependencies
+      run: |
+        cd typescript-go
+        npm ci
+
+    # Run the TypeScript Go test suite
+    - name: Run TypeScript Go Tests
+      run: |
+        cd typescript-go
+        npx hereby test
